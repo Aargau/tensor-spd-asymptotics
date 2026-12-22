@@ -1,0 +1,393 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+\raggedbottom
+
+\def\UrlBreaks{\do\/\do-\do\_\do\.}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Large-Scale Asymptotics of the Real Kempf-Ness Tensor Potential: Horospherical Limits, Spherical Log-Moments, and Crofton Residuals},
+  pdfauthor={Justin Bronder}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\SPD}{\mathrm{SPD}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Orth}{\mathrm{O}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\capR}{\mathrm{cap}_{\R}}
+\newcommand{\Det}{\mathrm{Det}}
+\newcommand{\Vol}{\mathrm{Vol}}
+\newcommand{\Hess}{\mathrm{Hess}}
+\newcommand{\Sing}{\mathrm{Sing}}
+\newcommand{\sech}{\mathrm{sech}}
+
+\title[Asymptotics of the Real Kempf--Ness Tensor Potential]{Large-Scale Asymptotics of the Real Kempf--Ness Tensor Potential: Horospherical Limits, Spherical Log-Moments, and Crofton Residuals}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA}
+\email{bronder@corabo.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-0452-8314}{0009-0006-0452-8314}. Companion verification archive: \url{https://github.com/Aargau/tensor-spd-asymptotics}.}
+\date{December 22, 2026}
+\subjclass[2020]{Primary 14L24, 15A69; Secondary 53C35, 53C65}
+\keywords{real geometric invariant theory, Kempf--Ness potential, symmetric positive-definite matrices, multilinear tensors, horospherical reduction, Crofton hypersurface measure}
+
+\begin{document}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do-\do\_\do\.}
+
+\begin{abstract}
+For a nonzero real tensor $T \in \bigotimes_{r=1}^d \R^{n_r}$ ($d \ge 3$, $n_r \ge 2$), the logarithmic quadratic cost $\Phi_T(P_1,\dots,P_d) = \frac{1}{2}\log\langle T, (P_1\otimes\cdots\otimes P_d)T\rangle$ on the product symmetric space $\mathcal{M} = \prod_{r=1}^d \SPD_{n_r}^{(1)}$ is the real Kempf--Ness potential for $\mathcal{G} = \prod_{r=1}^d \SL_{n_r}(\R)$. While its global infimum and leading geodesic slopes are governed by classical real geometric invariant theory, we determine the constant and exponentially decaying subleading terms of $\Phi_T$ as $R = d_{\mathcal{M}}(I,P) \to \infty$ under two regimes: spherical minimization $M_T(R) = \inf_{d_{\mathcal{M}}(I,P)=R}\Phi_T(P)$ and Haar-averaged rank-one geodesic rays $A_T(R) = \E_u[\Phi_T(P_u(R))]$.
+
+On the real null cone, $M_T(R) = -M(T)R + \rho(T) + o(1)$ has no $\log R$ drift, and the Levi Hessian spectrum $\sigma(T)$ of the top Kempf-optimal weight projection separates real null-cone orbits lying in a single complex $\SL$-orbit. Along Haar rank-one rays, every nonzero real tensor obeys $A_T(R) = \frac{L}{2}R + \mathcal{J}(T) + \pi\,\frac{\mathcal{H}^{N-1}(Z_{\R}(T))}{\Vol(\mathcal{S})}\,e^{-R/(2L)} + o(e^{-R/(2L)})$, whose subleading coefficients recover the spherical log-moment $\mathcal{J}(T)$ and the normalized Crofton hypersurface measure of the real zero locus $Z_{\R}(T)$. Using binary linear codes of Hamming distance $\ge m+1$ and Karamata majorization, we show that the balanced residual $\mathcal{J}_{\mathrm{bal}}(T)$ is not determined by any fixed-order local jet at the Kempf--Ness minimum and separates real polystable orbits inside one complex $\SL_4(\C)^5$ orbit whose $M_T(R)$ and full Riemannian Hessian coincide.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $V := \bigotimes_{r=1}^d \R^{n_r}$ ($d \ge 3$, $n_r \ge 2$) carry the standard Euclidean inner product, and let $\SPD_{n_r}$ (respectively $\SPD_{n_r}^{(1)}$) denote the cone of $n_r \times n_r$ real symmetric positive-definite matrices (respectively the symmetric space of unit-determinant positive-definite matrices). For any nonzero tensor $T \in V$, consider the multilinear positive-definite quadratic functional and its logarithmic potential
+\begin{equation}\label{eq:FT-def}
+  F_T(P_1, \dots, P_d) \;:=\; \bigl\langle T,\, (P_1 \otimes \cdots \otimes P_d)T\bigr\rangle \;=\; \bigl\|(P_1^{1/2}\otimes\cdots\otimes P_d^{1/2})T\bigr\|_2^2,
+  \qquad
+  \Phi_T(P) \;:=\; \frac{1}{2}\log F_T(P),
+\end{equation}
+on the Hadamard product symmetric space $\mathcal{M} := \prod_{r=1}^d \SPD_{n_r}^{(1)}$ equipped with the affine-invariant Riemannian distance $d_{\mathcal{M}}(P, Q)^2 := \sum_{r=1}^d \|\log(P_r^{-1/2} Q_r P_r^{-1/2})\|_{\mathrm{F}}^2$. Writing $P_r = g_r^{\mathsf{T}} g_r$ for $g_r \in \SL_{n_r}(\R)$, one has $\Phi_T(P) = \log\|(g_1\otimes\cdots\otimes g_d)T\|_2$: $\Phi_T$ is the real Kempf--Ness potential for the representation of $\mathcal{G} := \prod_{r=1}^d \SL_{n_r}(\R)$ on $V$, with maximal compact subgroup $\mathcal{K} := \prod_{r=1}^d \SO(n_r)$ (and full orthogonal normalizer $\widetilde{\mathcal{K}} := \prod_{r=1}^d \Orth(n_r)$)~\cite{KempfNess1979,RichardsonSlodowy1990,BohmLafuente2017,BFGOWW2019}.
+
+Locally at $I := (I_{n_1},\dots,I_{n_d})$, first derivatives of $F_T$ recover the single-mode Gram matrices $G_r(T) \in \Sym_{n_r}$, while rank-one boundary limits $P_r \to u_r u_r^{\mathsf{T}}$ ($u_r \in \mathbb{S}^{n_r-1}$) recover $\langle T, \bigotimes_{r=1}^d u_r\rangle^2$, determining real $T$ up to global sign $\pm T$. Globally, classical real geometric invariant theory characterizes both the infimum $\inf_{P \in \mathcal{M}} \Phi_T(P) = \frac{1}{2}\log\capR(T)$ and the leading Busemann slopes of $\Phi_T$ along geodesic rays~\cite{Kempf1978,Ness1984,Kirwan1984,RichardsonSlodowy1990,KapovichLeebMillson2009,BohmLafuente2017}: $\capR(T) > 0$ if and only if $T$ is $\mathcal{G}$-semistable (which by Zariski density of $\SL_n(\R)$ in $\SL_n(\C)$ coincides with complex $\prod_r \SL_{n_r}(\C)$-semistability), closed $\mathcal{G}$-orbits contain minimal-norm vectors unique up to $\mathcal{K}$, and on the null cone $\{\capR(T) = 0\}$ a unique steepest-descent boundary direction $\xi^* \in \partial_\infty \mathcal{M}$ governs the real Kirwan--Ness stratification.
+
+Because closed $\mathcal{G}$-orbits correspond bijectively to $\mathcal{K}$-orbits of minimal vectors and $\mathcal{K}$ is compact, the fact that $\mathcal{K}$-invariant functionals evaluated at a balanced representative can distinguish distinct real forms of a single complex orbit is expected in abstract invariant theory. What is missing from the leading-order theory is an explicit asymptotic expansion of $\Phi_T(P)$ at large geodesic scale $R = d_{\mathcal{M}}(I, P) \to \infty$, a geometric interpretation of its constant and exponentially decaying subleading coefficients, and an analysis of which asymptotic coefficients remain sensitive when mode Grams, capacities, spherical infima, complex $\SL$-invariants, and bounded-order local derivative jets at the balanced critical point all coincide.
+
+\subsection{Main Results and Reader's Guide}
+\label{subsec:roadmap}
+
+We study two complementary large-scale limits on $\mathcal{M}$ as $R \to \infty$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*]
+  \item the \emph{spherical minimum envelope} $M_T(R) := \inf_{d_{\mathcal{M}}(I,P)=R} \Phi_T(P)$; and
+  \item the \emph{Haar rank-one ray average} $A_T(R) := \E_u[\Phi_T(P_u(R))]$, where $u = (u_1,\dots,u_d)$ is drawn uniformly from $\mathcal{S} := \prod_{r=1}^d \mathbb{S}^{n_r-1}$ ($N := \dim\mathcal{S} = \sum_{r=1}^d(n_r-1)$) and $P_{u,r}(R) := \exp\bigl(R(u_r u_r^{\mathsf{T}} - I_{n_r}/n_r)/L\bigr)$ with $L := \bigl(\sum_{r=1}^d(1 - 1/n_r)\bigr)^{1/2}$ is the unit-speed geodesic ray toward $u_r u_r^{\mathsf{T}}$.
+\end{enumerate}
+
+Table~\ref{tab:summary} summarizes our main results and explicit pairwise independence witnesses. Every proof in Sections~\ref{sec:spherical}--\ref{sec:crofton} is completely analytic and hand-checkable (no result relies on Monte Carlo estimation); the zero-dependency script \texttt{verifiers/verify\_tensor\_spd\_asymptotics.py} cross-checks the rational Hessians, symbolic $\Q(\zeta_8)$ orbit equivalences, Karamata majorization steps, closed-form moment recurrences, and mod-$2$ zero-locus counts.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of large-scale asymptotic expansions of $\Phi_T$ on $\mathcal{M} = \prod_{r=1}^d \SPD_{n_r}^{(1)}$ and pairwise independence witnesses.}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+\toprule
+\textbf{Result} & \textbf{Asymptotic Coefficient} & \textbf{Geometric Meaning \& Verified Independence Witness} \\
+\midrule
+Proposition~\ref{prop:2x2x2-sphere} (Section~\ref{sec:spherical}) & Exact finite-$R$ spherical infimum $M_{X_\pm}(R)$ & On $(\R^2)^{\otimes 3}$, $M_{X_+}(R) \equiv \log 2$ vs.\ $M_{X_-}(R) = \frac{1}{2}\log(3e^{R/\sqrt{6}} + e^{-3R/\sqrt{6}}) = \frac{R}{2\sqrt{6}} + \frac{1}{2}\log 3 + O(e^{-4R/\sqrt{6}})$; collapses to $\frac{1}{2}\log 8$ on $X_\pm \oplus X_\pm \in (\R^4)^{\otimes 3}$. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:null-horo} (Section~\ref{sec:null}) & Null-cone expansion $M_T(R) = -M(T)R + \rho(T) + o(1)$ and Levi spectrum $\sigma(T)$ & No $\log R$ drift ($\rho(T) = \frac{1}{2}\log\mathrm{cap}_{L^\perp}(T_0) > -\infty$). On $T^\pm = e_0\otimes X_\pm \in (\R^2)^{\otimes 4}$ (same $\SL_2(\C)^4$ orbit, tied $M, \rho$), $\sigma(T^+) = \{0,0,\frac{1}{4},\frac{1}{4},\frac{1}{4},\frac{3}{4}\}$ vs.\ $\sigma(T^-) = \{\frac{1}{4}\}^{\times 6}$. \\
+\addlinespace[3pt]
+Proposition~\ref{prop:jet-tie} \& Theorem~\ref{thm:code-sep} (Section~\ref{sec:haar}) & Balanced Haar residual $\mathcal{J}_{\mathrm{bal}}(T) = \mathcal{J}(B(T)) - \log\|B(T)\|_2$ & Distance-$(m+1)$ binary codes tie all $\le m$-order local jets of $\Phi_T$ at $I$. On $[5,2,3]_2$ doubled pair $U_2, V_2 \in (\R^4)^{\otimes 5}$ (same $\SL_4(\C)^5$ orbit, identical $M_T(R)$ and $45\times 45$ Hessian), Karamata majorization proves $\mathcal{J}_{\mathrm{bal}}(U_2) < \mathcal{J}_{\mathrm{bal}}(V_2)$. \\
+\addlinespace[3pt]
+Corollary~\ref{cor:horo-bridge} (Section~\ref{sec:haar}) & Null-cone Haar invariant $\mathcal{J}_{\mathrm{horo}}(T) = \mathcal{J}(B) - \log\|B\|_2$ & Evaluates $\mathcal{J}_{\mathrm{bal}}$ on closed Levi representative $B \in \overline{L^\perp\cdot T_0}$; separates $e_0\otimes U_2$ from $e_0\otimes V_2$ on the null cone where $M, \rho, \sigma$, and $\SL(\C)$-class tie. \\
+\addlinespace[3pt]
+Theorem~\ref{thm:crofton} (Section~\ref{sec:crofton}) & Subleading Haar decay $\pi\,\frac{\mathcal{H}^{N-1}(Z_{\R}(T))}{\Vol(\mathcal{S})}\,e^{-R/(2L)}$ & Universal $e^{-R/(2L)}$ Crofton hypersurface measure law for every $T \ne 0$ via multilinear reducedness ($\mathrm{codim}(\Sing) \ge 2$) and fiberwise domination (equals $\sqrt{3}$ on $X_-$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Spherical Infima on \texorpdfstring{$(\SPD_2^{(1)})^3$}{(SPD\_2\^(1))\^3} and Inter-Block Flat Collapse}
+\label{sec:spherical}
+
+Before passing to the null cone, we record the exact finite-radius spherical infimum $M_T(R) = \inf_{d_{\mathcal{M}}(I,P)=R} \Phi_T(P)$ on the benchmark family $X_\pm := W \pm e_{111} \in (\R^2)^{\otimes 3}$, where $W := e_{001} + e_{010} + e_{100}$. Both $X_+$ and $X_-$ have $\|X_\pm\|_2^2 = 4$ and isotropic mode Grams $G_1 = G_2 = G_3 = 2I_2$, so $I = (I_2,I_2,I_2)$ is a global Kempf--Ness minimizer for both with $\inf_{\mathcal{M}}\Phi_{X_\pm} = \log 2$ ($\capR(X_\pm) = 4$). In dimension $2\times 2\times 2$, Cayley's degree-$4$ hyperdeterminant $\Det(X_\pm) = \mp 4$ already distinguishes their real $\SL_2(\R)^3$-orbits by sign (reflecting real rank $2$ for $X_+ = \frac{1}{2}(e_0+e_1)^{\otimes 3} - \frac{1}{2}(e_0-e_1)^{\otimes 3}$ versus real rank $3$ and compact real stabilizer for $X_-$); Proposition~\ref{prop:2x2x2-sphere} gives the exact closed-form spherical minimum over the full $9$-dimensional product space $(\SPD_2^{(1)})^3$ and shows that direct-sum doubling collapses $M_T(R)$ identically inside a single complex $\SL_4(\C)^3$ orbit.
+
+\begin{proposition}[Exact finite-$R$ spherical minimum and doubled collapse]\label{prop:2x2x2-sphere}
+On $\mathcal{M} = (\SPD_2^{(1)})^3$, for every geodesic radius $R \ge 0$,
+\begin{equation}\label{eq:exact-xm-sphere}
+  M_{X_+}(R) \;\equiv\; \log 2,
+  \qquad
+  M_{X_-}(R) \;=\; \frac{1}{2}\log\!\left(3\,e^{R/\sqrt{6}} + e^{-3R/\sqrt{6}}\right)
+  \;=\; \frac{R}{2\sqrt{6}} + \frac{1}{2}\log 3 + O\bigl(e^{-4R/\sqrt{6}}\bigr).
+\end{equation}
+By contrast, the block-diagonal direct sums $T_\pm := X_\pm \oplus X_\pm \in (\R^4)^{\otimes 3}$ belong to the same complex $\SL_4(\C)^3$ orbit, share mode Grams $2I_4$ and real capacity $\capR(T_\pm) = 8$, and satisfy $M_{T_+}(R) = M_{T_-}(R) = \frac{1}{2}\log 8$ for every $R \ge 0$.
+\end{proposition}
+
+\begin{proof}
+In the Hadamard basis $u_\pm = (e_0 \pm e_1)/\sqrt{2}$, $X_+ = \sqrt{2}(u_+^{\otimes 3} - u_-^{\otimes 3})$ is stabilized by the $2$-dimensional split torus $\{Q\mathrm{diag}(e^{\alpha_r}, e^{-\alpha_r})Q^{\mathsf{T}} : \alpha_1 + \alpha_2 + \alpha_3 = 0\}$, giving a totally geodesic flat through $I$ on which $\Phi_{X_+} \equiv \log 2$; since $\inf_{\mathcal{M}}\Phi_{X_+} = \log 2$, $M_{X_+}(R) \equiv \log 2$.
+
+For $X_-$, write each $P_r \in \SPD_2^{(1)}$ as $P_r = Q_r \mathrm{diag}(e^{\lambda_r}, e^{-\lambda_r}) Q_r^{\mathsf{T}}$ with $Q_r \in \Orth(2)$ and $\lambda_r \ge 0$, where $2(\lambda_1^2 + \lambda_2^2 + \lambda_3^2) = R^2$. Replacing $Q_r$ by $Q_r \mathrm{diag}(1,-1)$ only flips signs of off-diagonal reflections, and for any planar rotations $R(\theta_1), R(\theta_2) \in \SO(2)$, complex-multiplication equivariance $(\cos\theta_1 + i\sin\theta_1)(\cos\theta_2 + i\sin\theta_2) = \cos(\theta_1+\theta_2) + i\sin(\theta_1+\theta_2)$ implies $(R(\theta_1)\otimes R(\theta_2)\otimes \widetilde{R}(\theta_1+\theta_2))X_- = X_-$ for an orthogonal matrix $\widetilde{R}(\theta_1+\theta_2) \in \Orth(2)$ (and $\mathrm{diag}(1,-1)^{\otimes 2}\otimes \mathrm{diag}(-1,1)$ fixes $X_-$). Absorbing $Q_1, Q_2 \in \Orth(2)$ into $Q_3$ reduces $P_1, P_2$ to diagonal matrices $D_r = \mathrm{diag}(e^{\lambda_r}, e^{-\lambda_r})$. Under $D_1^{1/2}\otimes D_2^{1/2}\otimes I_2$, the two mode-$3$ slices of $X_-$ are $e^{\frac{\lambda_1-\lambda_2}{2}} e_{01} + e^{\frac{\lambda_2-\lambda_1}{2}} e_{10}$ and $e^{\frac{\lambda_1+\lambda_2}{2}} e_{00} - e^{-\frac{\lambda_1+\lambda_2}{2}} e_{11}$, which have disjoint coordinate supports and squared norms $2\cosh(\lambda_1-\lambda_2) \le 2\cosh(\lambda_1+\lambda_2)$. Thus $G_3 = \mathrm{diag}(2\cosh(\lambda_1-\lambda_2),\, 2\cosh(\lambda_1+\lambda_2))$. By von Neumann's trace inequality, $\tr(G_3 P_3)$ is minimized over $Q_3 \in \Orth(2)$ by pairing $e^{\lambda_3} \ge e^{-\lambda_3}$ oppositely with the diagonal entries of $G_3$:
+\[
+  F_{X_-}(P_1,P_2,P_3) \;\ge\; 2\cosh(\lambda_1-\lambda_2)e^{\lambda_3} + 2\cosh(\lambda_1+\lambda_2)e^{-\lambda_3}
+  \;=\; \sum_{j=1}^4 e^{x_j},
+\]
+where $(x_1,x_2,x_3,x_4) := (\lambda_1-\lambda_2+\lambda_3,\,-\lambda_1+\lambda_2+\lambda_3,\,\lambda_1+\lambda_2-\lambda_3,\,-\lambda_1-\lambda_2-\lambda_3)$ satisfies $\sum_{j=1}^4 x_j = 0$ and $\sum_{j=1}^4 x_j^2 = 4(\lambda_1^2+\lambda_2^2+\lambda_3^2) = 2R^2$. At any constrained minimum of $\sum_{j=1}^4 e^{x_j}$ on $\{\sum x_j = 0,\,\sum x_j^2 = 2R^2\}$ ($R > 0$), Lagrange multipliers give $e^{x_j} = \alpha + \beta x_j$, so $\{x_1,x_2,x_3,x_4\}$ takes at most two values. The three possible root partitions $(3,1)$, $(2,2)$, and $(1,3)$ evaluate, with $s := R/\sqrt{6} > 0$, to $3e^s + e^{-3s}$, $2e^{\sqrt{3}s} + 2e^{-\sqrt{3}s}$, and $e^{3s} + 3e^{-s}$. Clearly $3e^s + e^{-3s} < e^{3s} + 3e^{-s}$ for $s > 0$ (as $(e^s - e^{-s})^3 > 0$). Moreover, for $0 < s \le 1$, Taylor's theorem gives $e^{-3s} \le 1 - 3s + \frac{9}{2}s^2 - \frac{9}{2}s^3 + \frac{27}{8}s^4$ and $3e^s \le 3 + 3s + \frac{3}{2}s^2 + \frac{1}{2}s^3 + \frac{e}{8}s^4$, whence $3e^s + e^{-3s} \le 4 + 6s^2 - s^3(4 - \frac{27+e}{8}s) < 4 + 6s^2 < 2e^{\sqrt{3}s} + 2e^{-\sqrt{3}s}$; for $s > 1$, $2e^{\sqrt{3}s} = 2e^{(\sqrt{3}-1)s}e^s > 4.15\,e^s > 3e^s + e^{-3s}$. Attaining $(3,1)$ at $\lambda_1 = \lambda_2 = \lambda_3 = R/\sqrt{6}$ and $Q_r = I_2$ proves~\eqref{eq:exact-xm-sphere}.
+
+Finally, setting $A := \mathrm{diag}(1,i)$ and $D := \mathrm{diag}(-i,1)$ gives $(D\otimes A\otimes A)X_+ = X_-$. On $T_\pm = X_\pm \oplus X_\pm \in (\R^4)^{\otimes 3}$, the block matrices $D\oplus\bar{D}$ and $A\oplus\bar{A}$ have determinant $1$, placing $T_+$ and $T_-$ in the same $\SL_4(\C)^3$ orbit. Since $P_r(\alpha_r) = \mathrm{diag}(e^{\alpha_r}I_2, e^{-\alpha_r}I_2) \in \SPD_4^{(1)}$ with $\alpha_1 + \alpha_2 + \alpha_3 = 0$ fixes both $T_+$ and $T_-$ identically at every radius $R$, $\inf_{\mathcal{M}}\Phi_{T_\pm} = \frac{1}{2}\log 8$ forces $M_{T_+}(R) = M_{T_-}(R) = \frac{1}{2}\log 8$.
+\end{proof}
+
+\section{Null-Cone Horospherical Asymptotics and Levi Hessian Spectra}
+\label{sec:null}
+
+Suppose now that $T \in V \setminus \{0\}$ lies in the real $\mathcal{G}$-null cone ($\inf_{P \in \mathcal{M}}\Phi_T(P) = -\infty$). Let $\mathfrak{p} := \bigoplus_{r=1}^d \Sym_0(n_r)$ denote the tangent space $T_I\mathcal{M}$ with Frobenius inner product $\langle H, H'\rangle = \sum_{r=1}^d \tr(H_r H'_r)$. For any unit generator $H \in \mathfrak{p}$ ($\|H\|_{\mathrm{F}} = 1$), $P(R) = \exp(R H)$ is a unit-speed geodesic ray from $I$ corresponding to $g(R) = \exp(\frac{1}{2}R H) \in \mathcal{G}$, along which $\lim_{R\to\infty} R^{-1}\Phi_T(\exp(RH)) = \mu_T(H)$, where $\mu_T(H)$ is half the maximal $H$-eigenvalue occupied by $T$. By real geometric invariant theory~\cite{Kempf1978,Ness1984,RichardsonSlodowy1990,KapovichLeebMillson2009,BohmLafuente2017}, $\inf_{\|H\|_{\mathrm{F}}=1}\mu_T(H) =: -M(T) < 0$ is attained at a unique steepest-descent boundary point $\xi^* \in \partial_\infty\mathcal{M}$.
+
+Choose an orthonormal basis of each $\R^{n_r}$ diagonalizing the symmetric generator $H^*$ of $\xi^*$, let $T_0 \ne 0$ denote the orthogonal projection of $T$ onto the top $H^*$-eigenspace (of $\Phi_T$-slope $-M(T)$, i.e., $\frac{1}{2}H^*$-weight $-M(T)$), and let $L^\perp$ denote the subgroup of the Levi centralizer $Z_{\mathcal{G}}(H^*)$ orthogonal to $\exp(\R H^*)$, with symmetric space $\mathcal{M}_{L^\perp} \subset \mathcal{M}$.
+
+\begin{theorem}[Null-cone spherical infimum and horospherical invariants]\label{thm:null-horo}
+Let $T \in V \setminus \{0\}$ lie in the real $\mathcal{G}$-null cone with unique steepest-descent boundary point $\xi^* \in \partial_\infty\mathcal{M}$, slope $-M(T) < 0$, top weight projection $T_0$, and orthogonal Levi subgroup $L^\perp$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Absence of logarithmic drift and horospherical limit.} The projection $T_0$ is $L^\perp$-semistable over $\R$, so $\rho(T) := \inf_{m \in L^\perp}\log\|m\cdot T_0\|_2 = \frac{1}{2}\log\mathrm{cap}_{L^\perp}(T_0) > -\infty$, and
+  \begin{equation}\label{eq:null-asymp}
+    M_T(R) \;=\; -M(T)\,R + \rho(T) + o(1) \qquad (R \to \infty).
+  \end{equation}
+  Here $M(T)$ is $\mathcal{G}$-invariant, while $\rho(T)$ is $\widetilde{\mathcal{K}}$-invariant and shifts under the parabolic subgroup $P_{\xi^*}$ by $\rho(\exp(\frac{1}{2}s H^*)T) = \rho(T) - M(T)s$.
+  \item \textbf{$\mathcal{G}$-invariant Levi Hessian spectrum.} Let $B \in \overline{L^\perp\cdot T_0}$ be a minimal-norm representative of the unique closed $L^\perp$-orbit in the $L^\perp$-orbit closure of $T_0$, and define $\sigma(T)$ to be the eigenvalue multiset of the Riemannian Hessian $\Hess_{\mathcal{M}_{L^\perp}}\Phi_B(I_{L^\perp})$. Then $\sigma(T)$ is a well-defined, scale-free $\mathcal{G} \rtimes \widetilde{\mathcal{K}}$-invariant on the entire nonzero real null cone.
+  \item \textbf{Iso-Gram and single-complex-orbit null-cone separations.} In $(\R^2)^{\otimes 4}$:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item \emph{Pair A ($\widetilde{\mathcal{K}}$-level separation via $\rho$):} Let $\Psi := \sqrt{5}\,e_{000} + \sqrt{2}\,e_{111}$ and $\Psi' := 2e_{000} + e_{011} + e_{101} + e_{110}$. Then $T_A := e_0\otimes\Psi$ and $T'_A := e_0\otimes\Psi'$ lie in the null cone, share identical mode Grams $(\mathrm{diag}(7,0), \mathrm{diag}(5,2)^{\times 3})$ and $M(T_A) = M(T'_A) = \frac{1}{2\sqrt{2}}$, yet satisfy $\rho(T_A) = \frac{1}{2}\log(2\sqrt{10}) > \frac{1}{2}\log(4\sqrt{2}) = \rho(T'_A)$.
+    \item \emph{Pair B ($\mathcal{G}$-level separation inside one complex $\SL_2(\C)^4$ orbit via $\sigma$):} Let $T^\pm := e_0\otimes X_\pm \in (\R^2)^{\otimes 4}$. Then $T^+$ and $T^-$ lie in the real null cone and belong to the \emph{same} complex $\SL_2(\C)^4$ orbit, share mode Grams $(\mathrm{diag}(4,0), 2I_2^{\times 3})$, $M(T^\pm) = \frac{1}{2\sqrt{2}}$, and $\rho(T^\pm) = \log 2$, yet satisfy
+    \[
+      \sigma(T^+) \;=\; \bigl\{0,\,0,\,\tfrac{1}{4},\,\tfrac{1}{4},\,\tfrac{1}{4},\,\tfrac{3}{4}\bigr\}
+      \qquad \neq \qquad
+      \sigma(T^-) \;=\; \bigl\{\tfrac{1}{4},\,\tfrac{1}{4},\,\tfrac{1}{4},\,\tfrac{1}{4},\,\tfrac{1}{4},\,\tfrac{1}{4}\bigr\}.
+    \]
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), if $T_0$ were $L^\perp$-unstable over $\R$, real Hilbert--Mumford theory~\cite{BohmLafuente2017} would supply a unit symmetric generator $Y \in T_I\mathcal{M}_{L^\perp}$ ($\langle Y, H^*\rangle = 0$, $[Y, H^*] = 0$) along which every occupied weight of $T_0$ is strictly negative ($\le -\eta < 0$). For small $\delta > 0$, $H_\delta := (H^* + \delta Y)/\sqrt{1+\delta^2}$ has $\|H_\delta\|_{\mathrm{F}} = 1$, reduces the top weight on $T_0$ to $(-M(T) - \delta\eta)/\sqrt{1+\delta^2} = -M(T) - \delta\eta + O(\delta^2)$, and keeps all strictly lower $H^*$-weight spaces bounded below $-M(T)$ for $\delta$ smaller than their positive weight gap, contradicting optimality of $-M(T)$. Hence $\rho(T) > -\infty$.
+
+Write any $P \in \mathcal{M}$ with $d_{\mathcal{M}}(I,P) = R$ as $P = g^{\mathsf{T}} g$ under the horospherical decomposition $g = k\,\exp(\frac{1}{2}s H^*)\,m\,n$, where $k \in \mathcal{K}$, $s \in \R$, $m \in L^\perp$, and $n$ belongs to the unipotent radical strictly lowering $H^*$-weights. Because $n$ fixes the highest occupied $H^*$-weight projection $(n\cdot T)_0 = T_0$ and $\exp(\frac{1}{2}s H^*)m$ preserves the mutually orthogonal $H^*$-weight spaces,
+\[
+  \Phi_T(P) \;=\; \log\|g\cdot T\|_2 \;\ge\; \log\bigl\|\exp(\tfrac{1}{2}s H^*)m\cdot T_0\bigr\|_2 \;=\; -M(T)s + \log\|m\cdot T_0\|_2 \;\ge\; -M(T)s + \rho(T).
+\]
+Here $-s$ is the Busemann coordinate of $P$ along $\exp(RH^*)$, which is $1$-Lipschitz on $\mathcal{M}$, so $s \le d_{\mathcal{M}}(I,P) = R$; since $M(T) > 0$, $M_T(R) \ge -M(T)R + \rho(T)$ for every $R > 0$. For the matching upper bound, choose symmetric $m_j = \exp(\frac{1}{2}Y_j) \in L^\perp$ ($Y_j \perp H^*$) with $\log\|m_j\cdot T_0\|_2 \to \rho(T)$. Choose a slowly growing index sequence $j(R)$ such that $d_R := \|Y_{j(R)}\|_{\mathrm{F}} = o(\sqrt{R})$ and $\|m_{j(R)}\cdot T_{\mathrm{sub}}\|_2 \le e^{\Delta R/2}$, where $\Delta > 0$ is the gap to lower $\frac{1}{2}H^*$-weights and $T_{\mathrm{sub}} := T - T_0$. Setting $R' := \sqrt{R^2 - d_R^2} = R - O(d_R^2/R) = R - o(1)$ and $P_R := \exp(R' H^* + Y_{j(R)})$ gives $d_{\mathcal{M}}(I,P_R) = R$ and
+\[
+  \Phi_T(P_R) \;=\; -M(T)R' + \frac{1}{2}\log\Bigl(\|m_{j(R)}\cdot T_0\|_2^2 + O\bigl(e^{-2\Delta R'}\|m_{j(R)}\cdot T_{\mathrm{sub}}\|_2^2\bigr)\Bigr)
+  \;=\; -M(T)R + \rho(T) + o(1),
+\]
+proving~\eqref{eq:null-asymp}.
+
+For~(ii), under $T \mapsto h\cdot T$ ($h \in \mathcal{G}$), $\xi^*$ transports equivariantly to $h\cdot\xi^*$; conjugating back to $H^*$ induces $T_0 \mapsto e^{-M(T)s} k m\cdot T_0$ on the associated graded top weight space because the unipotent radical acts trivially on the top graded quotient. By real Richardson--Slodowy / B\"ohm--Lafuente theory~\cite{RichardsonSlodowy1990,BohmLafuente2017}, the unique closed $L^\perp$-orbit in $\overline{L^\perp\cdot T_0}$ and its minimal-norm set (a single $\mathcal{K}_{L^\perp}$-orbit up to positive scalar) are preserved up to $\mathcal{K}_{L^\perp} \times \R_{>0}$; since $\Phi_{\lambda B} = \Phi_B + \log\lambda$ has $\lambda$-independent Riemannian Hessian, $\sigma(T)$ is $\mathcal{G}\rtimes\widetilde{\mathcal{K}}$-invariant.
+
+For~(iii), any $e_0\otimes\Theta \in (\R^2)^{\otimes 4}$ with $\capR(\Theta) > 0$ has $H^* = \mathrm{diag}(-1,1)/\sqrt{2} \oplus 0^{\oplus 3}$, $M = \frac{1}{2\sqrt{2}}$, $T_0 = e_0\otimes\Theta$, and $L^\perp = \SL_2(\R)^3$ acting on $\Theta$, where $\mathrm{cap}_{\SL_2(\R)^3}(\Theta) = 2|\Det(\Theta)|^{1/2}$. In~(a), the mode-$r$ slices of $\Psi$ and $\Psi'$ have disjoint $2$-index supports ($\{00\}$ vs.\ $\{11\}$, and $\{00,11\}$ vs.\ $\{01,10\}$), so off-diagonal Gram entries vanish identically and $G_{2,3,4} = \mathrm{diag}(5,2)$, while $\Det(\Psi) = 5\cdot 2 = 10$ and $\Det(\Psi') = 4\cdot 2\cdot 1^3 = 8$. In~(b), with $\zeta_8 := e^{i\pi/4}$, setting $g_1 := \mathrm{diag}(\zeta_8, \zeta_8^{-1})$ and $g_2 = g_3 = g_4 := \mathrm{diag}(\zeta_8^{-1}, \zeta_8)$ in $\SL_2(\C)$ maps $e_{0jkl}$ by $\zeta_8^{1 - (1-2j) - (1-2k) - (1-2l)} = \zeta_8^{2(j+k+l-1)}$, which equals $+1$ on $(001),(010),(100)$ ($j+k+l=1$) and $\zeta_8^4 = -1$ on $(111)$ ($j+k+l=3$), sending $T^+ \mapsto T^-$ inside $\SL_2(\C)^4$. Expanding $\Phi_{X_\alpha}(\exp X_1, \exp X_2, \exp X_3)$ at $X_r = \frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix} a_r & b_r \\ b_r & -a_r \end{smallmatrix}\bigr)$ gives quadratic form $\frac{1}{8}\sum_{r=1}^3(a_r^2 + b_r^2) + \frac{1+\alpha}{8}\sum_{r<s} b_r b_s$, yielding $\frac{1}{4}I_6$ at $\alpha = -1$ and $\{0,0,\frac{1}{4},\frac{1}{4},\frac{1}{4},\frac{3}{4}\}$ at $\alpha = +1$, cross-checked in \texttt{verifiers/verify\_tensor\_spd\_asymptotics.py}.
+\end{proof}
+
+\section{Haar Rank-One Ray Residuals, Code Jet Ties, and Karamata Separation}
+\label{sec:haar}
+
+On the doubled pair $T_\pm = X_\pm \oplus X_\pm \in (\R^4)^{\otimes 3}$ of Proposition~\ref{prop:2x2x2-sphere}, $M_{T_+}(R) \equiv M_{T_-}(R) \equiv \frac{1}{2}\log 8$ collapses identically, although $\Hess_{\mathcal{M}}\Phi_{T_+}(I)$ ($6$ zero modes) and $\Hess_{\mathcal{M}}\Phi_{T_-}(I)$ ($2$ zero modes) still differ. We now turn to the Haar-averaged rank-one ray functional $A_T(R)$ and show that its balanced $O(1)$ residual $\mathcal{J}_{\mathrm{bal}}(T)$ is not determined by \emph{any} fixed-order local derivative jet at $I$, separating real polystable orbits inside a single complex $\SL_4(\C)^5$ orbit whose $M_T(R)$ and full Riemannian Hessian coincide.
+
+Recall $\mathcal{S} = \prod_{r=1}^d \mathbb{S}^{n_r-1}$ with uniform probability measure $\Prob_u$ (expectation $\E_u$), $L^2 = \sum_{r=1}^d(1 - 1/n_r)$, and $P_{u,r}(R) = \exp\bigl(R(u_r u_r^{\mathsf{T}} - I_{n_r}/n_r)/L\bigr)$. For $u \in \mathcal{S}$, write $f_T(u) := \langle T, \bigotimes_{r=1}^d u_r\rangle$ and $P_{u_r}^\perp := I_{n_r} - u_r u_r^{\mathsf{T}}$. Since $u_r u_r^{\mathsf{T}}$ and $P_{u_r}^\perp$ are complementary orthogonal projections,
+\begin{equation}\label{eq:norm-factor}
+  e^{-R(1 - 1/n_r)/L} P_{u,r}(R) \;=\; u_r u_r^{\mathsf{T}} + e^{-R/L} P_{u_r}^\perp.
+\end{equation}
+
+\begin{lemma}[Logarithmic boundary interchange and Catalan gap]\label{lem:boundary}
+For every nonzero real tensor $T \in V$, $\log|f_T(u)| \in L^1(\mathcal{S}, \Prob_u)$, and
+\begin{equation}\label{eq:AT-lead}
+  A_T(R) \;=\; \E_u\bigl[\Phi_T(P_u(R))\bigr] \;=\; \frac{L}{2}R + \mathcal{J}(T) + o(1) \qquad (R \to \infty),
+  \qquad
+  \mathcal{J}(T) \;:=\; \E_u\bigl[\log|f_T(u)|\bigr].
+\end{equation}
+On real $\mathcal{G}$-polystable tensors, evaluating at a minimal-norm representative $B(T) \in \mathcal{G}\cdot T$ defines a scale-free $\mathcal{G}\rtimes\widetilde{\mathcal{K}}$-invariant $\mathcal{J}_{\mathrm{bal}}(T) := \mathcal{J}(B(T)) - \log\|B(T)\|_2$. On $X_\pm \in (\R^2)^{\otimes 3}$,
+\begin{equation}\label{eq:catalan-gap}
+  \mathcal{J}(X_-) \;=\; -\log 2,
+  \qquad
+  \mathcal{J}(X_+) \;=\; \frac{2G}{\pi} - 2\log 2,
+  \qquad
+  \mathcal{J}_{\mathrm{bal}}(X_-) - \mathcal{J}_{\mathrm{bal}}(X_+) \;=\; \log 2 - \frac{2G}{\pi} \;>\; 0,
+\end{equation}
+where $G = \sum_{k=0}^\infty (-1)^k (2k+1)^{-2} = 0.915965594\dots$ is Catalan's constant.
+\end{lemma}
+
+\begin{proof}
+Multiplying~\eqref{eq:norm-factor} over $r = 1,\dots,d$ gives the monotone decreasing expansion
+\begin{equation}\label{eq:geps-expand}
+  g_\varepsilon(u) \;:=\; e^{-RL} F_T(P_u(R))
+  \;=\; \sum_{S \subseteq \{1,\dots,d\}} \varepsilon^{|S|} \Biggl\|\Biggl(\bigotimes_{r \in S} P_{u_r}^\perp \otimes \bigotimes_{r \notin S} u_r u_r^{\mathsf{T}}\Biggr)T\Biggr\|_2^2,
+  \qquad \varepsilon := e^{-R/L},
+\end{equation}
+satisfying $g_1(u) \equiv \|T\|_2^2$ and $g_\varepsilon(u) \downarrow f_T(u)^2$ pointwise as $\varepsilon \downarrow 0$. For $v \in \R^{n} \setminus \{0\}$, rotational invariance gives $\E_{w \in \mathbb{S}^{n-1}}[\log|\langle v, w\rangle|] = \log\|v\|_2 - \kappa_n$ with $\kappa_n := -\E_{w \in \mathbb{S}^{n-1}}[\log|w_1|] \in (0,\infty)$ ($\kappa_2 = \log 2$). Bounding $\|v\|_2$ below by the magnitude of a fixed nonzero coordinate and inducting on $d$ yields $\E_u[\log|f_T(u)|] \ge \log\max_w |T_w| - \sum_{r=1}^d \kappa_{n_r} > -\infty$. Since $\frac{1}{2}\log g_\varepsilon(u) \le \log\|T\|_2$, monotone convergence gives~\eqref{eq:AT-lead}. Invariance of $\mathcal{J}_{\mathrm{bal}}$ follows from $\mathcal{K}$-uniqueness of $B(T)$~\cite{RichardsonSlodowy1990,BohmLafuente2017} and $\widetilde{\mathcal{K}}$-invariance of $\Prob_u$.
+
+For $X_\pm$ and $u_1 = (\cos a, \sin a)$, $u_2 = (\cos b, \sin b)$, direct contraction gives $X_\pm(u_1,u_2,\cdot) = (\sin(a+b),\, \cos a\cos b \pm \sin a\sin b)$, whose squared norm is $1$ for $X_-$ and $1 + \sin(2a)\sin(2b)$ for $X_+$. Integrating out $u_3 \in \mathbb{S}^1$ adds $-\log 2$, giving $\mathcal{J}(X_-) = -\log 2$. For $X_+$, integrating $\frac{1}{2}\log(1 + \sin(2a)\sin(2b))$ over $b \in [0,2\pi)$ via $\frac{1}{2\pi}\int_0^{2\pi}\log(1 + r\sin\phi)\,d\phi = \log\frac{1 + \sqrt{1-r^2}}{2}$ yields $\frac{1}{2\pi}\int_0^{2\pi}\frac{1}{2}\log\frac{1+|\cos(2a)|}{2}\,da$. Since $\frac{1+|\cos(2a)|}{2} = \cos^2\min(a \bmod \frac{\pi}{2},\, \frac{\pi}{2} - (a \bmod \frac{\pi}{2}))$, its half-logarithm averages to $\frac{4}{\pi}\int_0^{\pi/4}\log\cos\theta\,d\theta = \frac{4}{\pi}(\frac{G}{2} - \frac{\pi}{4}\log 2) = \frac{2G}{\pi} - \log 2$; subtracting $\log 2$ proves~\eqref{eq:catalan-gap}.
+\end{proof}
+
+\begin{proposition}[Binary-code $m$-jet tie theorem]\label{prop:jet-tie}
+Let $m \ge 1$, let $C \subset \{0,1\}^d$ be a nonempty subset of minimum Hamming distance $d_{\mathrm{H}}(C) \ge m + 1$ such that every coordinate $r \in \{1,\dots,d\}$ takes values $0$ and $1$ equally often across $C$, and let $\varepsilon, \varepsilon' \colon C \to \{\pm 1\}$ be any two sign assignments. Then $T_\varepsilon := \sum_{w \in C} \varepsilon(w)\,e_w$ and $T_{\varepsilon'} := \sum_{w \in C} \varepsilon'(w)\,e_w$ in $(\R^2)^{\otimes d}$ are balanced at $I = (I_2,\dots,I_2)$ with $\capR(T_\varepsilon) = \capR(T_{\varepsilon'}) = |C|$, and the potentials $\Phi_{T_\varepsilon}$ and $\Phi_{T_{\varepsilon'}}$ have identical covariant Taylor jets of all orders $\le m$ at $I$. The same jet equality holds for the $k$-fold block direct sums $T_\varepsilon^{\oplus k}$ and $T_{\varepsilon'}^{\oplus k}$ in $(\R^{2k})^{\otimes d}$ ($k \ge 1$).
+\end{proposition}
+
+\begin{proof}
+In Riemannian normal coordinates $\exp_I(X_1,\dots,X_d) = (\exp X_1,\dots,\exp X_d)$ ($X_r \in \Sym_0(2)$), any monomial of total degree $q \le m$ in the Taylor expansion of $F_T(\exp X_1,\dots,\exp X_d)$ is a constant multiple of $\langle T, (A_1\otimes\cdots\otimes A_d)T\rangle$, where at most $q \le m$ factors $A_r$ differ from $I_2$. Expanding over $w, w' \in C$, if $w \ne w'$, then $w$ and $w'$ differ in at least $d_{\mathrm{H}}(C) \ge m + 1$ coordinates, so they differ in at least one coordinate $r_0$ where $A_{r_0} = I_2$, forcing $\langle e_w, (A_1\otimes\cdots\otimes A_d)e_{w'}\rangle = 0$. Only diagonal terms $w = w'$ survive, contributing $\sum_{w \in C} \varepsilon(w)^2 \prod_r (A_r)_{w_r,w_r}$, which is independent of $\varepsilon(w) \in \{\pm 1\}$. At $q = 1$, coordinate balance in $C$ gives $G_r(T_\varepsilon) = \frac{|C|}{2}I_2$, so $I$ is a global Kempf--Ness minimizer ($\capR = |C|$), and equality of all derivatives of $F_T$ up to order $m$ implies equality of all derivatives of $\Phi_T = \frac{1}{2}\log F_T$ up to order $m$. On $T_\varepsilon^{\oplus k}$, any monomial of degree $q \le m \le d - 1$ leaves at least one mode $r_0$ equal to $I_{2k}$, killing all cross-block inner products ($w, w'$ in distinct $2\times\cdots\times 2$ blocks) and reducing intra-block terms to $k$ copies of the $k = 1$ sum.
+\end{proof}
+
+\begin{theorem}[Analytic beyond-Hessian separation inside one complex $\SL_4(\C)^5$ orbit]\label{thm:code-sep}
+Let $C := \{w(a,b) := (a, a, a\oplus b, b, b) : a,b \in \{0,1\}\} \subset \{0,1\}^5$ be the $[5,2,3]_2$ binary linear code of minimum Hamming distance $3$, and define
+\begin{equation}\label{eq:UV-def}
+  U \;:=\; \sum_{a,b \in \{0,1\}} e_{w(a,b)},
+  \qquad
+  V \;:=\; \sum_{a,b \in \{0,1\}} (-1)^{ab}\,e_{w(a,b)} \;\in\; (\R^2)^{\otimes 5},
+\end{equation}
+together with their doubled direct sums $U_2 := U \oplus U$ and $V_2 := V \oplus V$ in $(\R^4)^{\otimes 5}$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \textbf{Common invariants, spherical infima, and complex $\SL_4(\C)^5$ orbit.} Both $U_2$ and $V_2$ have mode Grams $2I_4$, $\capR(U_2) = \capR(V_2) = 8$, spherical minimum $M_{U_2}(R) = M_{V_2}(R) = \frac{1}{2}\log 8$ for all $R \ge 0$, identical $45\times 45$ Riemannian Hessian matrices $\Hess_{\mathcal{M}}\Phi_{U_2}(I) = \Hess_{\mathcal{M}}\Phi_{V_2}(I)$, and belong to the \emph{same} complex $\SL_4(\C)^5$ orbit over $\Q(\zeta_8)$.
+  \item \textbf{Unconditional analytic separation for all direct-sum multiplicities.} For every integer $k \ge 1$,
+  \begin{equation}\label{eq:UV-k-sep}
+    \mathcal{J}_{\mathrm{bal}}\bigl(U^{\oplus k}\bigr) \;<\; \mathcal{J}_{\mathrm{bal}}\bigl(V^{\oplus k}\bigr).
+  \end{equation}
+  In particular, $\mathcal{J}_{\mathrm{bal}}(U_2) < \mathcal{J}_{\mathrm{bal}}(V_2)$, and at $k = 1$,
+  \begin{equation}\label{eq:UV-exact}
+    \mathcal{J}(V) \;=\; \frac{4G}{\pi} - 4\log 2,
+    \qquad
+    \mathcal{J}(U) - \mathcal{J}(V) \;=\; -\frac{1}{4}\sum_{q=1}^\infty \frac{m_q^2}{q} \;=\; -0.0541905235\dots,
+  \end{equation}
+  where $m_q := 1 - \frac{2}{\pi}\sum_{j=0}^{q-1} \frac{\binom{2j}{j}}{(2j+1)\,4^j} = \int_0^\infty \sech^{2q}(\gamma)\,\frac{4\gamma}{\pi^2\sinh\gamma}\,d\gamma$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), $C$ has minimum distance $3$ and two $0$'s and two $1$'s per coordinate, so Proposition~\ref{prop:jet-tie} ($m = 2$, $k = 2$) gives $G_r = 2I_4$, $\capR = 8$, and $\Hess_{\mathcal{M}}\Phi_{U_2}(I) = \Hess_{\mathcal{M}}\Phi_{V_2}(I)$. As in Proposition~\ref{prop:2x2x2-sphere}, inter-block scaling $\mathrm{diag}(e^{\alpha_r}I_2, e^{-\alpha_r}I_2)$ with $\sum_{r=1}^5 \alpha_r = 0$ fixes $U_2$ and $V_2$, forcing $M_{U_2}(R) = M_{V_2}(R) = \frac{1}{2}\log 8$. With $\zeta_8 = e^{i\pi/4}$, set $A_1 = A_4 := \mathrm{diag}(\zeta_8, \zeta_8^{-1})$, $A_2 := \zeta_8^{-1}I_2$, $A_3 := \mathrm{diag}(\zeta_8^{-1}, \zeta_8)$, $A_5 := I_2$, and $G_r := A_r \oplus \bar{A}_r \in \GL_4(\Q(\zeta_8))$. Since $\det A_2 = \zeta_8^{-2} = -i$ and $\det\bar{A}_2 = +i$, every $G_r$ satisfies $\det G_r = 1$. On the first block, $A_1\otimes\cdots\otimes A_5$ multiplies $e_{w(a,b)}$ by $\zeta_8^{(1-2a) - 1 - (1-2(a\oplus b)) + (1-2b)} = \zeta_8^{-4ab} = (-1)^{ab}$ (using $a\oplus b = a + b - 2ab$), and its conjugate on the second block multiplies by $\bar{\zeta}_8^{-4ab} = (-1)^{ab}$, so $(G_1\otimes\cdots\otimes G_5)U_2 = V_2$ in $\SL_4(\C)^5$.
+
+For~(ii), fix $k \ge 1$ and write each $u_r \in \mathbb{S}^{2k-1}$ ($r = 1,\dots,4$) in block polar coordinates $u_r = (\rho_{r,1}\xi_{r,1},\dots,\rho_{r,k}\xi_{r,k})$, where $(\rho_{r,1}^2,\dots,\rho_{r,k}^2)$ lies in the $(k-1)$-simplex and $\xi_{r,j} = (\cos\theta_{r,j}, \sin\theta_{r,j}) \in \mathbb{S}^1$ are independent and uniform on $\mathbb{S}^1$. Integrating out $u_5 \in \mathbb{S}^{2k-1}$ yields $-\kappa_{2k} + \frac{1}{2}\log\bigl(\sum_{j=1}^k w_j R_T(\theta_{\cdot,j})\bigr)$, where $w_j := \prod_{r=1}^4 \rho_{r,j}^2 > 0$ almost surely and, for planar angles $(\theta_1,\theta_2,\theta_3,\theta_4)$ with $\alpha := \cos\theta_1\cos\theta_2$ and $\beta := \sin\theta_1\sin\theta_2$,
+\begin{align*}
+  R_U(\theta) &\;:=\; \|U(\xi_1,\xi_2,\xi_3,\xi_4,\cdot)\|_2^2 \;=\; (\alpha c_3 + \beta s_3)^2 c_4^2 + (\alpha s_3 + \beta c_3)^2 s_4^2 \;=\; M + Y + X Z, \\
+  R_V(\theta) &\;:=\; \|V(\xi_1,\xi_2,\xi_3,\xi_4,\cdot)\|_2^2 \;=\; (\alpha c_3 + \beta s_3)^2 c_4^2 + (\alpha s_3 - \beta c_3)^2 s_4^2 \;=\; M + (X + Y) Z,
+\end{align*}
+with $M := \frac{1}{2}(\alpha^2 + \beta^2)$, $X := \frac{1}{2}(\alpha^2 - \beta^2)\cos(2\theta_3)$, $Y := \alpha\beta\sin(2\theta_3)$, and $Z := \cos(2\theta_4)$. Condition on $(\theta_1,\theta_2,|\cos 2\theta_3|,|\sin 2\theta_3|,|\cos 2\theta_4|)$ and set $x := |X| \ge 0$, $y := |Y| \ge 0$, $z := |Z| \in [0,1]$. Over the four equally likely sign pairs $(\mathrm{sgn}(\sin 2\theta_3), \mathrm{sgn}(\cos 2\theta_4)) \in \{\pm 1\}^2$, $R_U$ takes the multiset $\mathcal{A} := \{M \pm y \pm xz\}$ while $R_V$ takes $\mathcal{B} := \{M \pm (x+y)z, M \pm (x-y)z\}$ (all elements lie in $[0, 2M]$ since $R_U, R_V \ge 0$). Sorting both multisets in nonincreasing order, their $1$-sums satisfy $M + y + xz \ge M + (x+y)z$ (strict whenever $y > 0$ and $z < 1$, which holds almost surely), their $2$-sums satisfy $2M + 2\max(y,xz) \ge 2M + 2\max(yz,xz)$, their $3$-sums equal $4M - \text{(minimum)}$ and obey the same inequality by symmetry about $M$, and their $4$-sums both equal $4M$. Thus $\mathcal{A}$ strictly majorizes $\mathcal{B}$ almost surely. For any fixed positive constant $C_{-j} := \sum_{l \ne j} w_l R^{(l)} > 0$ and $w_j > 0$, the function $s \mapsto \frac{1}{2}\log(w_j s + C_{-j})$ is strictly concave on $[0,\infty)$, so Karamata's inequality gives $\E_{\text{signs}}[\frac{1}{2}\log(w_j R_U^{(j)} + C_{-j})] < \E_{\text{signs}}[\frac{1}{2}\log(w_j R_V^{(j)} + C_{-j})]$ almost surely. Swapping $R_V^{(j)} \to R_U^{(j)}$ one block $j = 1,\dots,k$ at a time proves~\eqref{eq:UV-k-sep}.
+
+At $k = 1$, integrating $\frac{1}{2}\log R_V$ over $\theta_4$ gives $\log\frac{|\alpha c_3 + \beta s_3| + |\alpha s_3 - \beta c_3|}{2}$; writing $(\alpha,\beta) = r(\cos\psi,\sin\psi)$ decouples $\theta_3 - \psi$, giving $-\log 2 + 2(\frac{2G}{\pi} - \frac{3}{2}\log 2) = \frac{4G}{\pi} - 4\log 2$. For $U$, $|x_1| + |x_2| = \max(|x_1+x_2|,|x_1-x_2|)$ yields $\frac{1}{2}\int_0^{2\pi}\log R_U\,\frac{d\theta_4}{2\pi} - \frac{1}{2}\int_0^{2\pi}\log R_V\,\frac{d\theta_4}{2\pi}$ whose radial-ratio reduction in $\gamma_1 = \frac{1}{2}\log|\frac{\alpha+\beta}{\alpha-\beta}|$ and $\gamma_2 = \frac{1}{2}\log|\frac{c_3+s_3}{c_3-s_3}|$ (each of density $\frac{4\gamma}{\pi^2\sinh\gamma}$ on $(0,\infty)$) gives $\frac{1}{4}\E[\log(1 - \sech^2\gamma_1\,\sech^2\gamma_2)]$; expanding $\log(1 - u)$ and integrating $\frac{4}{\pi^2}\int_0^\infty \gamma(\frac{1}{\sinh\gamma\cosh^{2q-2}\gamma} - \frac{\sinh\gamma}{\cosh^{2q}\gamma})\,d\gamma$ by parts yields the closed-form recurrence for $m_q$ in~\eqref{eq:UV-exact}.
+\end{proof}
+
+\begin{corollary}[Horospherical-to-Haar null-cone bridge]\label{cor:horo-bridge}
+For any nonzero tensor $T$ in the real $\mathcal{G}$-null cone, let $T_0$ be its top $\xi^*$-weight projection from Theorem~\ref{thm:null-horo} and let $B \in \overline{L^\perp\cdot T_0}$ be a minimal-norm representative of the unique closed $L^\perp$-orbit in $\overline{L^\perp\cdot T_0}$. Then
+\begin{equation}\label{eq:J-horo}
+  \mathcal{J}_{\mathrm{horo}}(T) \;:=\; \mathcal{J}(B) - \log\|B\|_2
+\end{equation}
+is a well-defined, scale-free $\mathcal{G}\rtimes\widetilde{\mathcal{K}}$-invariant on the entire nonzero real null cone. On $e_0\otimes U_2$ versus $e_0\otimes V_2 \in \R^2 \otimes (\R^4)^{\otimes 5}$, both tensors lie in the real null cone and in the same complex $\SL_2(\C)\times\SL_4(\C)^5$ orbit, share mode Grams, $M(T) = \frac{1}{2\sqrt{2}}$, $\rho(T) = \frac{1}{2}\log 8$, and identical Levi Hessian spectra $\sigma(T)$, yet satisfy $\mathcal{J}_{\mathrm{horo}}(e_0\otimes U_2) < \mathcal{J}_{\mathrm{horo}}(e_0\otimes V_2)$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:null-horo}(ii), $B$ is uniquely determined by the $\mathcal{G}\rtimes\widetilde{\mathcal{K}}$-orbit of $T$ up to $\widetilde{\mathcal{K}} \times \R_{>0}$ (when embedding $L^\perp$ in the ambient basis of $V$). Subtracting $\log\|B\|_2$ removes the positive scalar factor, and $\widetilde{\mathcal{K}}$-invariance of $\Prob_u$ gives $\mathcal{G}\rtimes\widetilde{\mathcal{K}}$-invariance of $\mathcal{J}_{\mathrm{horo}}(T)$. For $e_0\otimes T$ with $\capR(T) > 0$, $B = e_0\otimes B(T)$ and $\E_{u_0 \in \mathbb{S}^1}[\log|\langle e_0, u_0\rangle|] = -\log 2$ shifts $\mathcal{J}$ by $-\log 2$, so $\mathcal{J}_{\mathrm{horo}}(e_0\otimes U_2) - \mathcal{J}_{\mathrm{horo}}(e_0\otimes V_2) = \mathcal{J}_{\mathrm{bal}}(U_2) - \mathcal{J}_{\mathrm{bal}}(V_2) < 0$ by Theorem~\ref{thm:code-sep}(ii).
+\end{proof}
+
+\section{Universal Next-Order Real Crofton Hypersurface Law}
+\label{sec:crofton}
+
+We now determine the exact next-order decay of $A_T(R) - \frac{L}{2}R - \mathcal{J}(T)$ as $R \to \infty$ for arbitrary nonzero real multilinear tensors, including singular and null-cone zero loci. Let $Z_{\R}(T) := \{u \in \mathcal{S} : f_T(u) = 0\}$ denote the real multilinear zero locus in $\mathcal{S} = \prod_{r=1}^d \mathbb{S}^{n_r-1}$ ($N = \dim\mathcal{S} = \sum_{r=1}^d(n_r-1)$), let $\nabla_{\mathcal{S}} f_T(u)$ denote the Riemannian gradient of $f_T|_{\mathcal{S}}$, and set $\Sing(Z_{\R}(T)) := \{u \in \mathcal{S} : f_T(u) = 0,\;\nabla_{\mathcal{S}} f_T(u) = 0\}$.
+
+\begin{theorem}[Universal Crofton subleading law]\label{thm:crofton}
+For every nonzero real tensor $T \in V$, one has $\mathcal{H}^{N-1}(Z_{\R}(T)) < \infty$ and $\mathrm{codim}_{\mathcal{S}}\,\Sing(Z_{\R}(T)) \ge 2$. Moreover, as $R \to \infty$,
+\begin{equation}\label{eq:crofton-law}
+  A_T(R) \;=\; \frac{L}{2}R + \mathcal{J}(T) + \pi\,\frac{\mathcal{H}^{N-1}\bigl(Z_{\R}(T)\bigr)}{\Vol(\mathcal{S})}\,e^{-R/(2L)} + o\bigl(e^{-R/(2L)}\bigr).
+\end{equation}
+On $X_- \in (\R^2)^{\otimes 3}$, $\pi\,\mathcal{H}^2(Z_{\R}(X_-))/(2\pi)^3 = \sqrt{3}$.
+\end{theorem}
+
+\begin{proof}
+Put $t := e^{-R/(2L)} = \sqrt{\varepsilon} \downarrow 0$. In~\eqref{eq:geps-expand}, the $|S| = 1$ term equals the tangential gradient norm squared $\sum_{r=1}^d \|P_{u_r}^\perp T(u_1,\dots,\widehat{u_r},\dots,u_d)\|_2^2 = \|\nabla_{\mathcal{S}} f_T(u)\|_2^2$, so
+\[
+  g_{t^2}(u) \;=\; f_T(u)^2 + t^2\,\|\nabla_{\mathcal{S}} f_T(u)\|_2^2 + \sum_{k=2}^d t^{2k} D_k(u),
+  \qquad 0 \le D_k(u) \le \binom{d}{k}\|T\|_2^2.
+\]
+
+First, $Z_{\R}(T)$ is a compact real-algebraic subset of $\mathcal{S}$. Along any great circle in one sphere factor $\mathbb{S}^{n_r-1}$, $f_T$ has the form $a\cos\theta + b\sin\theta$, hence vanishes at most twice unless $a = b = 0$; standard integral-geometric Cauchy--Crofton slicing on $\mathcal{S}$ gives $\mathcal{H}^{N-1}(Z_{\R}(T)) < \infty$. To see $\mathrm{codim}_{\mathcal{S}}\,\Sing(Z_{\R}(T)) \ge 2$, suppose toward a contradiction that $\Sing(Z_{\R}(T))$ contained a smooth $(N-1)$-dimensional hypersurface piece $H \subset \mathcal{S}$. Choose a factor $r$ whose tangent space is not orthogonal to the normal of $H$ at a point $u^* \in H$; restricting $f_T$ to great circles in $\mathbb{S}^{n_r-1}$ near $u^*$ produces a nonzero linear trigonometric form $a\cos\theta + b\sin\theta$ with a double zero ($f_T = 0$ and $\nabla_{\mathbb{S}^{n_r-1}} f_T = 0$), forcing $a = b = 0$, i.e., $T(u_1,\dots,\widehat{u_r},\dots,u_d) \equiv 0$ along $H$. Locally $H = \mathbb{S}^{n_r-1} \times H'$, where the $(d-1)$-mode tensor $T$ vanishes to order $2$ along the codimension-$1$ piece $H'$; inducting down to $d = 1$ forces $T = 0$, a contradiction.
+
+Second, we establish uniform $o(t)$ domination on shrinking neighborhoods of $\Sing(Z_{\R}(T))$ by fiberwise mode-by-mode telescoping. For $0 \le m \le d$, set $Q_r^{(m)}(t) := u_r u_r^{\mathsf{T}} + t^2 P_{u_r}^\perp$ for $r \le m$ and $u_r u_r^{\mathsf{T}}$ for $r > m$, and write $F^{(m)}(u,t) := F_T(Q_1^{(m)}(t),\dots,Q_d^{(m)}(t))$, so $\frac{1}{2}\log(g_{t^2}(u)/f_T(u)^2) = \sum_{m=1}^d \Delta_m(u,t)$ with $\Delta_m(u,t) := \frac{1}{2}\log(F^{(m)}(u,t)/F^{(m-1)}(u,t)) \ge 0$. Conditioning on $u_{-m} := (u_1,\dots,\widehat{u_m},\dots,u_d)$, $F^{(m-1)}(u,t) = u_m^{\mathsf{T}} A_m u_m$ for a matrix $A_m(u_{-m},t) \succeq 0$ ($A_m \ne 0$ for $\Prob_{u_{-m}}$-a.e.\ $u_{-m}$), while $F^{(m)}(u,t) = (1-t^2)u_m^{\mathsf{T}} A_m u_m + t^2\,\tr(A_m)$. Letting $v_m \in \mathbb{S}^{n_m-1}$ be a top unit eigenvector of $A_m$ ($\tr(A_m) \le n_m \lambda_{\max}(A_m)$ and $u_m^{\mathsf{T}} A_m u_m \ge \lambda_{\max}(A_m)\langle u_m, v_m\rangle^2$), we obtain
+\[
+  0 \;\le\; \Delta_m(u,t) \;\le\; \frac{1}{2}\log\!\left(1 + \frac{n_m t^2}{\langle u_m, v_m\rangle^2}\right).
+\]
+By rotational invariance of $\mathbb{S}^{n_m-1}$, $\E_{u_m}[\frac{1}{2}\log(1 + n_m t^2/\langle u_m, v_m\rangle^2) \mid u_{-m}] =: \psi_{n_m}(t) = O(t)$ is deterministic and independent of $u_{-m}$ and $t$-uniformly bounded by $C_m t$. For each $m$, $\Sing(Z_{\R}(T))$ is contained in $\{u : \|T(u_1,\dots,\widehat{u_m},\dots,u_d)\|_2^2 = f_T(u)^2\} \cap \{f_T(u) = 0\} \subseteq \{u : T(u_1,\dots,\widehat{u_m},\dots,u_d) = 0\}$, whose projection $E_m \subset \prod_{r \ne m}\mathbb{S}^{n_r-1}$ is a proper real-algebraic subset (as $T \ne 0$) of measure zero. Given $\eta > 0$, choose open neighborhoods $W_m \supset E_m$ in $\prod_{r \ne m}\mathbb{S}^{n_r-1}$ with $\Prob(W_m) < \eta$; then $U_\eta := \bigcap_{m=1}^d \pi_{-m}^{-1}(W_m)$ is an open neighborhood of $\Sing(Z_{\R}(T))$ on which
+\[
+  \E_u\Bigl[\mathbf{1}_{U_\eta}(u)\,\tfrac{1}{2}\log\bigl(g_{t^2}(u)/f_T(u)^2\bigr)\Bigr]
+  \;\le\; \sum_{m=1}^d \E_{u_{-m}}\bigl[\mathbf{1}_{W_m}(u_{-m})\,\E_{u_m}[\Delta_m(u,t)\mid u_{-m}]\bigr]
+  \;\le\; \eta \Biggl(\sum_{m=1}^d C_m\Biggr) t.
+\]
+
+Third, on the compact smooth hypersurface $K_\eta := Z_{\R}(T) \setminus U_\eta$, $\|\nabla_{\mathcal{S}} f_T(u)\|_2 \ge c_\eta > 0$. Inside a sufficiently thin tubular collar $\{u : \mathrm{dist}(u, K_\eta) < \delta_\eta\}$ (outside $U_\eta \cup \text{collar}$, $|f_T(u)| \ge c'_\eta > 0$ gives pointwise $O(t^2)$ contribution), substituting $f_T(u) = t\,\|\nabla_{\mathcal{S}} f_T(u)\|_2\,s$ and applying Federer's coarea formula cancels the Jacobian $\|\nabla_{\mathcal{S}} f_T(u)\|_2$ against $df_T / ds = t\,\|\nabla_{\mathcal{S}} f_T(u)\|_2$:
+\[
+  \lim_{t \downarrow 0} t^{-1}\E_u\Bigl[\mathbf{1}_{\mathcal{S}\setminus U_\eta}\,\tfrac{1}{2}\log\bigl(g_{t^2}(u)/f_T(u)^2\bigr)\Bigr]
+  \;=\; \frac{\mathcal{H}^{N-1}(K_\eta)}{\Vol(\mathcal{S})}\int_{-\infty}^{\infty}\frac{1}{2}\log\bigl(1 + s^{-2}\bigr)\,ds
+  \;=\; \pi\,\frac{\mathcal{H}^{N-1}(K_\eta)}{\Vol(\mathcal{S})},
+\]
+using $\int_0^\infty \log(1 + s^{-2})\,ds = 2\int_0^\infty (1 + s^2)^{-1}\,ds = \pi$. Sending $\eta \downarrow 0$ ($\mathcal{H}^{N-1}(K_\eta) \uparrow \mathcal{H}^{N-1}(Z_{\R}(T))$, since $\mathcal{H}^{N-1}(\Sing) = 0$) proves~\eqref{eq:crofton-law}. On $X_-$, $Z_{\R}(X_-) = \{(a,b,c) \in (\R/2\pi\Z)^3 : c \equiv a + b \pm \frac{\pi}{2}\}$ consists of two flat $2$-tori with area element $\sqrt{1 + 1 + 1}\,da\,db = \sqrt{3}\,da\,db$, giving $\pi\cdot 2(2\pi)^2\sqrt{3}/(2\pi)^3 = \sqrt{3}$.
+\end{proof}
+
+\begin{remark}[Higher-order singular terms and real $\SL$-equivalence of $(S_d, D_d)$]\label{rem:singular-and-sd}
+On smooth zero loci such as $Z_{\R}(X_-)$, expanding one order further gives $-\frac{N}{2}e^{-R/L}$ ($-\frac{3}{2}e^{-R/L}$ on $(\mathbb{S}^1)^3$), whereas real singularities of $Z_{\R}(T)$ enter beyond quadratic order in $t = e^{-R/(2L)}$ (for $W$, the eight isolated Morse cones $f_W \approx xy + yz + zx$ contribute at order $t^3\log(1/t)$).
+
+Finally, for truncated polynomial multiplication $S_d = \sum_{i+j+k=d-1} e_i\otimes e_j\otimes e_k$ and divided-power multiplication $D_d = \sum_{i+j<d}\binom{i+j}{i}e_i\otimes e_j\otimes e_{i+j}$ in $(\R^d)^{\otimes 3}$, diagonal factorial rescaling $(i!,\,j!,\,1/k!)$ followed by homogeneity weight absorption along a linear-index torus in $\SL_d(\R)^3$ places $D_d$ in the \emph{same} real $\SL_d(\R)^3$ orbit as mode-$3$-reversed $S_d$ (for instance, $(\mathrm{diag}(2^{1/3}/i!)^{\otimes 2}\otimes\mathrm{diag}(2^{-2/3}k!))S_3^{\mathrm{rev}} = D_3$ with determinant $1$ on each factor). Every $\mathcal{G}$-invariant quantity above ($M(T)$, $\sigma(T)$, $\mathcal{J}_{\mathrm{horo}}(T)$) therefore ties on $(S_d, D_d)$, and by strong approximation for $\SL_d(\Q)$ no global identity can equate $\mathcal{J}_{\mathrm{bal}}$ to $p$-adic primitive-sphere valuation expectations (cf.\ Burnol~\cite{Burnol1992} and Maculan~\cite{Maculan2014} for GIT height inequalities). Separating $(S_d, D_d)$ requires arithmetic structure: at $p = 2$, $S_4$ and $D_4$ reduce modulo $2$ to the non-isomorphic algebras $\F_2[x]/(x^4)$ and $\F_2[x,y]/(x^2,y^2)$, whose primitive zero-divisor pair counts $17$ versus $25$ out of $15^2 = 225$ give distinct $\GL_4(\F_2)^3$-invariant zero-locus densities $\frac{1711}{3375}$ versus $\frac{1775}{3375} = \frac{71}{135}$ on $(\F_2^4\setminus\{0\})^3$.
+\end{remark}
+
+\section{AI Contributions and Reproducibility}
+\label{sec:ai}
+
+Problem selection, research direction, cross-model blind-first audit protocol, and final verification sign-off are the author's. The multilinear $\SPD$ cost bridge question, the Haar rank-one ray residual $\mathcal{J}_{\mathrm{bal}}$ and doubled $\SL_4(\C)^3$ pair $T_\pm$, the strict-semistability scale $d_R = o(\sqrt{R})$ and null-cone bridge (Corollary~\ref{cor:horo-bridge}), and the fiberwise telescoping domination step of Theorem~\ref{thm:crofton} were derived with OpenAI GPT-6.3 Astra. The null-cone horospherical reduction and Levi Hessian spectrum $\sigma(T)$ (Theorem~\ref{thm:null-horo}), the multilinear reducedness lemma ($\mathrm{codim}(\Sing) \ge 2$), the $[5,2,3]_2$ binary-code construction and closed-form $\sech^2\gamma$ series (Theorem~\ref{thm:code-sep}), and the external scope calibration review were contributed by Anthropic Claude Mythos~5.2 (after Claude Opus~5.6 triggered an automatic model-downgrade safeguard on tensor-space prompts). The exact finite-$R$ spherical infimum on $X_-$ (Proposition~\ref{prop:2x2x2-sphere}), the Catalan-constant and coarea Crofton formulation (Lemma~\ref{lem:boundary} and Theorem~\ref{thm:crofton}), the arbitrary-distance jet tie theorem and analytic Karamata majorization proof for $U^{\oplus k}$ vs.\ $V^{\oplus k}$ (Proposition~\ref{prop:jet-tie} and Theorem~\ref{thm:code-sep}), and the zero-dependency verifier were developed with Gemini~4 Carbon.
+
+All exact rational Hessian checks, symbolic $\Q(\zeta_8)$ orbit checks, Karamata majorization checks, mod-$2$ enumerations, and $6$-mutant self-tests run under standard-library Python~3.10+ via:
+\begin{verbatim}
+python -I -B -S verifiers/verify_tensor_spd_asymptotics.py
+python -I -B -S verifiers/verify_tensor_spd_asymptotics.py --selftest
+\end{verbatim}
+
+\begin{thebibliography}{99}
+
+\bibitem{BohmLafuente2017}
+C.~B\"ohm and R.~A. Lafuente, \emph{Real geometric invariant theory}, in \emph{Differential Geometry in the Large}, London Math.\ Soc.\ Lecture Note Ser., vol.~463, Cambridge Univ.\ Press, Cambridge, 2021, pp.~11--49, \texttt{arXiv:1701.00643}.
+
+\bibitem{BFGOWW2019}
+P.~B\"urgisser, C.~Franks, A.~Garg, R.~Oliveira, M.~Walter, and A.~Wigderson, \emph{Towards a theory of non-commutative optimization: geodesic first and second order methods for moment maps and polytopes}, in \emph{Proc.\ 60th IEEE Symp.\ Foundations of Computer Science (FOCS)}, 2019, pp.~845--861, \texttt{arXiv:1910.12375}.
+
+\bibitem{Burnol1992}
+J.-F. Burnol, \emph{Remarques sur la stabilit\'e en arithm\'etique}, Int.\ Math.\ Res.\ Notices \textbf{1992} (1992), no.~6, 117--127.
+
+\bibitem{KapovichLeebMillson2009}
+M.~Kapovich, B.~Leeb, and J.~J. Millson, \emph{Convex functions on symmetric spaces, side lengths of polygons and the stability inequalities for weighted configurations at infinity}, J.\ Differential Geom.\ \textbf{81} (2009), no.~2, 297--354, \texttt{arXiv:math/0305482}.
+
+\bibitem{Kempf1978}
+G.~R. Kempf, \emph{Instability in invariant theory}, Ann.\ of Math.\ (2) \textbf{108} (1978), no.~2, 299--316.
+
+\bibitem{KempfNess1979}
+G.~Kempf and L.~Ness, \emph{The length of vectors in representation spaces}, in \emph{Algebraic Geometry (Proc.\ Summer Meeting, Univ.\ Copenhagen, 1978)}, Lecture Notes in Math., vol.~732, Springer, Berlin, 1979, pp.~233--243.
+
+\bibitem{Kirwan1984}
+F.~C. Kirwan, \emph{Cohomology of Quotients in Symplectic and Algebraic Geometry}, Mathematical Notes, vol.~31, Princeton Univ.\ Press, Princeton, NJ, 1984.
+
+\bibitem{Maculan2014}
+M.~Maculan, \emph{Height on GIT quotients and Kempf--Ness theory}, Preprint, \texttt{arXiv:1411.6786}, November 2014.
+
+\bibitem{Ness1984}
+L.~Ness, \emph{A stratification of the null cone via the moment map}, Amer.\ J.\ Math.\ \textbf{106} (1984), no.~6, 1281--1329.
+
+\bibitem{RichardsonSlodowy1990}
+R.~W. Richardson and P.~J. Slodowy, \emph{Minimum vectors for real reductive algebraic groups}, J.\ London Math.\ Soc.\ (2) \textbf{42} (1990), no.~3, 409--429.
+
+\end{thebibliography}
+
+\end{document}
